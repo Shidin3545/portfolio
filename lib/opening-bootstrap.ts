@@ -1,0 +1,40 @@
+// Runs before the homepage is painted. The server-rendered page is always present.
+export const openingBootstrap = `(function () {
+  var dialog, timer, loader;
+  function close() {
+    clearTimeout(timer);
+    if (dialog && dialog.isConnected) {
+      dialog.dispatchEvent(new Event('opening:end'));
+      dialog.remove();
+    }
+    if (loader) loader.remove();
+    document.documentElement.classList.remove('opening-active');
+    window.removeEventListener('pagehide', close);
+    window.removeEventListener('notebook:navigate', close);
+  }
+  try {
+    if (location.pathname !== '/' || location.hash || !window.HTMLDialogElement ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        sessionStorage.getItem('shidin.sketchbook.v2')) return;
+    sessionStorage.setItem('shidin.sketchbook.v2', '1');
+    dialog = document.createElement('dialog');
+    dialog.className = 'notebook-opening';
+    dialog.setAttribute('aria-label', 'Portfolio opening illustration');
+    dialog.innerHTML = '<div class="opening-composition"><h2 class="opening-heading">The Developer&#39;s Sketchbook</h2><div class="opening-drawing"></div><div class="opening-identity"><div class="opening-signature" role="img" aria-label="Hello, I&#39;m Shidin Shyju."></div><p class="opening-title">Odoo Developer | Python Backend Engineer | AI &amp; ERP Specialist</p><p class="opening-tagline">Transforming ideas into intelligent business solutions.</p></div><button type="button" class="opening-enter">Enter Portfolio <span aria-hidden="true">→</span></button></div><button type="button" class="opening-skip">Skip Intro</button>';
+    dialog.querySelectorAll('button').forEach(function (button) { button.onclick = close; });
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); close(); });
+    dialog.addEventListener('opening:close', close, { once: true });
+    window.addEventListener('pagehide', close);
+    window.addEventListener('notebook:navigate', close);
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    document.documentElement.classList.add('opening-active');
+    dialog.dataset.started = String(performance.now());
+    timer = setTimeout(close, 7900);
+    loader = document.createElement('script');
+    loader.src = '/notebook-opening.js';
+    loader.onerror = close;
+    loader.async = true;
+    document.body.appendChild(loader);
+  } catch (_) { close(); }
+})();`

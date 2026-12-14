@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="104 357 367 69" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g id="greeting" transform="translate(113 365) scale(1.48)">
+<g transform="translate(0 0)">
+<path d="M8.8 1 C7.2 6.8 5.2 13.2 3 19.8"/>
+<path d="M1 12 C8.33 9.33 13.67 8.67 17 10"/>
+<path d="M13 20 C15.67 8 18 1.33 20 0"/>
+</g>
+<g transform="translate(19 0)">
+<path d="M0 17Q9 13 7 10Q4 7 2 13Q0 23 11 16"/>
+</g>
+<g transform="translate(29 0)">
+<path d="M0 17Q12 1 8 1Q4 0 2 12Q0 24 8 16"/>
+</g>
+<g transform="translate(36 0)">
+<path d="M0 17Q12 1 8 1Q4 0 2 12Q0 24 8 16"/>
+</g>
+<g transform="translate(43 0)">
+<path d="M1 16 C2.33 10.67 4.67 8.67 8 10 C10.67 12 10 15 6 19 C2 21.67 0.33 20.67 1 16"/>
+<path d="M7 10 C7 13.33 8.67 14.33 12 13"/>
+</g>
+<g transform="translate(54 0)">
+<path d="M3 18Q4 21 0 24"/>
+</g>
+<g transform="translate(66 0)">
+<path d="M1 4 C5 2 8.67 1.33 12 2"/>
+<path d="M8 3 L4 19"/>
+<path d="M0 20 L10 18"/>
+</g>
+<g transform="translate(76 0)">
+<path d="M3 2L1 7"/>
+</g>
+<g transform="translate(80 0)">
+<path d="M0 19L3 10 2 17Q10 4 8 12L6 19Q17 4 15 13Q11 24 18 16"/>
+</g>
+<g transform="translate(104 0)">
+<path d="M16 4Q15-2 7 3Q-1 8 8 11Q18 15 9 20Q4 23 0 18"/>
+</g>
+<g transform="translate(121 0)">
+<path d="M0 20Q4 3 9 0Q12 2 2 15Q14 3 11 14Q8 23 14 16"/>
+</g>
+<g transform="translate(133 0)">
+<path d="M1 11 C-1 19.67 1 21.33 7 16"/>
+<path class="sig-dot" d="M4 5 L5 4"/>
+</g>
+<g transform="translate(138 0)">
+<path d="M10 12Q6 6 2 13Q-1 23 5 19Q9 15 14 1L9 16Q8 22 14 16"/>
+</g>
+<g transform="translate(150 0)">
+<path d="M1 11 C-1 19.67 1 21.33 7 16"/>
+<path class="sig-dot" d="M4 5 L5 4"/>
+</g>
+<g transform="translate(155 0)">
+<path d="M0 19L3 10 2 17Q15 3 11 14Q8 23 14 16"/>
+</g>
+<g transform="translate(174 0)">
+<path d="M16 4Q15-2 7 3Q-1 8 8 11Q18 15 9 20Q4 23 0 18"/>
+</g>
+<g transform="translate(191 0)">
+<path d="M0 20Q4 3 9 0Q12 2 2 15Q14 3 11 14Q8 23 14 16"/>
+</g>
+<g transform="translate(203 0)">
+<path d="M2 10Q-3 26 9 14L12 10Q8 33 2 29Q-4 26 14 16"/>
+</g>
+<g transform="translate(215 0)">
+<path d="M5 10 C3.67 24 1 30.33 -3 29 C-5.67 26.33 -2 22 8 16"/>
+<path class="sig-dot" d="M7 4 L8 3"/>
+</g>
+<g transform="translate(221 0)">
+<path d="M3 10Q-3 27 9 15L12 10Q7 23 14 16"/>
+</g>
+<g transform="translate(233 0)">
+<path class="sig-dot" d="M2 19l1-1"/>
+</g>
+</g>
+<g id="signature-line" transform="translate(13 8)">
+<path d="M246 407Q317 396 430 400"/>
+<path d="M278 410Q347 401 417 403"/>
+</g></svg>
