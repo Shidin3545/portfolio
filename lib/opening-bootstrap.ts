@@ -1,5 +1,7 @@
 // Runs before the homepage is painted. The server-rendered page is always present.
-export const openingBootstrap = `(function () {
+export const openingBootstrap = `(function openNotebook(event) {
+  var manual = !!event;
+  if (!manual) window.addEventListener("notebook:play", openNotebook);
   var dialog, timer, loader;
   function close() {
     clearTimeout(timer);
@@ -13,10 +15,14 @@ export const openingBootstrap = `(function () {
     window.removeEventListener('notebook:navigate', close);
   }
   try {
-    if (location.pathname !== '/' || location.hash || !window.HTMLDialogElement ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        sessionStorage.getItem('shidin.sketchbook.v2')) return;
-    sessionStorage.setItem('shidin.sketchbook.v2', '1');
+    if (location.pathname !== '/' || !window.HTMLDialogElement ||
+        document.querySelector('.notebook-opening') ||
+        (manual && !document.documentElement.hasAttribute('data-play-sketches'))) return;
+    if (!manual && (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    try {
+      if (!manual && sessionStorage.getItem('shidin.sketchbook.v2')) return;
+      sessionStorage.setItem('shidin.sketchbook.v2', '1');
+    } catch (_) { /* Storage can be disabled in mobile privacy mode. */ }
     dialog = document.createElement('dialog');
     dialog.className = 'notebook-opening';
     dialog.setAttribute('aria-label', 'Portfolio opening illustration');

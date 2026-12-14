@@ -4,6 +4,8 @@
   if (!dialog) return
   const request = new AbortController()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const shouldReduce = () =>
+    reduced.matches && !document.documentElement.hasAttribute('data-play-sketches')
   const narrow = matchMedia('(max-width: 620px) and (orientation: portrait)')
   const started = Number(dialog.dataset.started) || performance.now()
   const elapsed = () => performance.now() - started
@@ -18,7 +20,7 @@
   }
 
   function smoothExit() {
-    if (closing || reduced.matches) return finish()
+    if (closing || shouldReduce()) return finish()
     closing = true
     dialog.classList.add('opening-handoff-fast')
     scheduleAt(elapsed() + 220, finish)
@@ -58,7 +60,7 @@
 
   try {
     reduced.addEventListener('change', finish, events)
-    if (reduced.matches) return finish()
+    if (shouldReduce()) return finish()
     const [art, signature] = await Promise.all([
       loadSvg('/art/opening.svg'),
       loadSvg('/art/opening-signature.svg'),

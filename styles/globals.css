@@ -1282,7 +1282,7 @@ textarea {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not([data-play-sketches] :is(.notebook-opening, .notebook-opening *, .sip-wheel, .turn, .sketch *)),
   *:before,
   *:after {
     animation: none !important;
@@ -1519,14 +1519,16 @@ html.opening-active { overflow: clip; }
   .opening-title {font-size:11px;}
   .opening-tagline {font-size:15px;}
 }
-@media(prefers-reduced-motion:reduce){.notebook-opening[open]{display:none;}}
+.sketch-motion {display:none}
 .sip-motion {position:absolute; inset:0; width:100%; visibility:hidden; pointer-events:none}
 .sip-wheel {animation:rotate 14s linear infinite}
 .sip-steam {animation:steam 4.2s ease-in-out infinite; opacity:.65}
 .sip-motion[style] ~ .coffee-steam {display:none}
 @media (prefers-reduced-motion: reduce) {
-  .sip-motion {display:none}
-  .sip-motion[style] ~ .coffee-steam {display:block}
+  .sketch-motion {display:flex; margin:12px auto 0; min-height:44px}
+  html:not([data-play-sketches]) .notebook-opening[open],
+  html:not([data-play-sketches]) .sip-motion {display:none}
+  html:not([data-play-sketches]) .sip-motion[style] ~ .coffee-steam {display:block}
 }
 
 /* Keep the notebook grid and hatching stationary around the moving parts. */

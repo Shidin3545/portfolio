@@ -85,6 +85,32 @@ export function Social({ labels = false }: { labels?: boolean }) {
     </div>
   )
 }
+// A visitor can opt into the sketches without changing device accessibility settings.
+function SketchMotion() {
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const reset = () => {
+      document.documentElement.removeAttribute('data-play-sketches')
+      setPlaying(false)
+    }
+    preference.addEventListener('change', reset)
+    return () => preference.removeEventListener('change', reset)
+  }, [])
+
+  function toggle() {
+    document.documentElement.toggleAttribute('data-play-sketches', !playing)
+    setPlaying(!playing)
+    if (!playing) window.dispatchEvent(new Event('notebook:play'))
+  }
+
+  return (
+    <button type="button" className="button small sketch-motion" onClick={toggle}>
+      {playing ? 'Stop animations' : 'Play animations'}
+    </button>
+  )
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const router = useRouter(),
     [menu, setMenu] = useState(false),
@@ -161,6 +187,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <SketchMotion />
       <div className="margin-line" aria-hidden="true" />
       <main
         id="main"

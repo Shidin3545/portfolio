@@ -105,3 +105,30 @@ test('reduced motion and missing artwork reveal the page', async ({ page }) => {
   await expect(page.locator('.notebook-opening')).toHaveCount(0)
   await expect(page.locator('.hero-actions')).toBeVisible()
 })
+
+for (const width of [390, 820]) {
+  test(`reduced motion visitors can opt into sketches at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1180 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(page.locator('.notebook-opening')).toHaveCount(0)
+    await expect(page.locator('.sip-motion')).toBeHidden()
+    await page.getByRole('button', { name: 'Play animations' }).click()
+    await expect(page.locator('.opening-drawing #laptop')).toBeVisible()
+    await page.getByRole('button', { name: 'Skip Intro' }).click()
+    await expect(page.locator('.sip-wheel')).toHaveCSS('animation-name', 'rotate')
+    await page.locator('.hero-actions a').first().click()
+    const cards = page.locator('.project-card .sketch')
+    await expect(cards).toHaveCount(13)
+    const active = () =>
+      cards.evaluateAll(
+        (items) => items.filter((item) => item.getAnimations({ subtree: true }).length).length,
+      )
+    await expect.poll(active).toBe(13)
+    await expect(page.locator('.tire-spokes')).toHaveCount(4)
+    await page.getByRole('button', { name: 'Stop animations' }).click()
+    await expect.poll(active).toBe(0)
+  })
+}
