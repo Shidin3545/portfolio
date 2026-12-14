@@ -85,28 +85,94 @@ export function Social({ labels = false }: { labels?: boolean }) {
     </div>
   )
 }
-// A visitor can opt into the sketches without changing device accessibility settings.
+const sketchKey = 'shidin.sketches.enabled'
+const reducedQuery = '(prefers-reduced-motion: reduce)'
+
+function setSketches(enabled: boolean) {
+  document.documentElement.toggleAttribute('data-play-sketches', enabled)
+  try {
+    if (enabled) sessionStorage.setItem(sketchKey, '1')
+    else sessionStorage.removeItem(sketchKey)
+  } catch {
+    // Private browsing may limit the opt-in to the current document.
+  }
+}
+
+// A restored tab can have a live DOM but suspended SVG animations.
+function resumeSketches(restart = false) {
+  if (
+    document.hidden ||
+    (matchMedia(reducedQuery).matches &&
+      !document.documentElement.hasAttribute('data-play-sketches'))
+  )
+    return
+  document
+    .querySelectorAll('.sip-wheel, .sketch[data-project], .notebook-opening')
+    .forEach((el) => {
+      el.getAnimations?.({ subtree: true }).forEach((animation) => {
+        if (animation.playbackRate === 0) animation.playbackRate = 1
+        if (restart) animation.currentTime = 0
+        if (animation.playState === 'paused' || restart) animation.play()
+      })
+    })
+}
+
 function SketchMotion() {
+  const { pathname } = useRouter()
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
-    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const preference = matchMedia(reducedQuery)
     const reset = () => {
-      document.documentElement.removeAttribute('data-play-sketches')
+      setSketches(false)
       setPlaying(false)
     }
+    const restore = () => {
+      if (preference.matches) {
+        try {
+          const enabled = sessionStorage.getItem(sketchKey) === '1'
+          document.documentElement.toggleAttribute(
+            'data-play-sketches',
+            enabled,
+          )
+          setPlaying(enabled)
+        } catch {
+          // Keep the current in-page choice when storage is blocked.
+        }
+      } else reset()
+      resumeSketches()
+    }
+    const resume = () => resumeSketches()
+    restore()
     preference.addEventListener('change', reset)
-    return () => preference.removeEventListener('change', reset)
+    window.addEventListener('pageshow', restore)
+    document.addEventListener('visibilitychange', resume)
+    return () => {
+      preference.removeEventListener('change', reset)
+      window.removeEventListener('pageshow', restore)
+      document.removeEventListener('visibilitychange', resume)
+    }
   }, [])
 
   function toggle() {
-    document.documentElement.toggleAttribute('data-play-sketches', !playing)
-    setPlaying(!playing)
-    if (!playing) window.dispatchEvent(new Event('notebook:play'))
+    if (matchMedia(reducedQuery).matches) {
+      setSketches(!playing)
+      setPlaying(!playing)
+      if (playing) return
+    }
+    resumeSketches(true)
+    window.dispatchEvent(new Event('notebook:play'))
   }
 
+  const hasSketches = pathname === '/' || pathname.startsWith('/projects')
   return (
-    <button type="button" className="button small sketch-motion" onClick={toggle}>
-      {playing ? 'Stop animations' : 'Play animations'}
+    <button
+      type="button"
+      className="button small sketch-motion"
+      data-replay={hasSketches || undefined}
+      onClick={toggle}
+    >
+      <span>{playing ? 'Stop animations' : 'Play animations'}</span>
+      <span>Replay animations</span>
     </button>
   )
 }

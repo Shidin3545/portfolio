@@ -118,13 +118,18 @@ for (const width of [390, 820]) {
     await page.getByRole('button', { name: 'Play animations' }).click()
     await expect(page.locator('.opening-drawing #laptop')).toBeVisible()
     await page.getByRole('button', { name: 'Skip Intro' }).click()
-    await expect(page.locator('.sip-wheel')).toHaveCSS('animation-name', 'rotate')
+    await expect(page.locator('.sip-wheel')).toHaveCSS(
+      'animation-name',
+      'rotate',
+    )
     await page.locator('.hero-actions a').first().click()
     const cards = page.locator('.project-card .sketch')
     await expect(cards).toHaveCount(13)
     const active = () =>
       cards.evaluateAll(
-        (items) => items.filter((item) => item.getAnimations({ subtree: true }).length).length,
+        (items) =>
+          items.filter((item) => item.getAnimations({ subtree: true }).length)
+            .length,
       )
     await expect.poll(active).toBe(13)
     await expect(page.locator('.tire-spokes')).toHaveCount(4)
@@ -132,3 +137,60 @@ for (const width of [390, 820]) {
     await expect.poll(active).toBe(0)
   })
 }
+
+test.describe('touch sketch playback', () => {
+  test.use({ viewport: { width: 430, height: 932 }, hasTouch: true })
+
+  test('manual replay and tab restore resume motion on a return visit', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Skip Intro' }).tap()
+    await expect(page.locator('.notebook-opening')).toHaveCount(0)
+    await page.reload()
+    await expect(page.locator('.notebook-opening')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Replay animations' }).tap()
+    await expect(page.locator('.opening-drawing #laptop')).toBeVisible()
+    await page.getByRole('button', { name: 'Skip Intro' }).tap()
+    await expect(page.locator('.notebook-opening')).toHaveCount(0)
+
+    const gear = page.locator('.sip-wheel')
+    await expect(gear).toBeVisible()
+    const paused = await gear.evaluate(async (el) => {
+      const [track] = el.getAnimations()
+      track.pause()
+      await track.ready
+      return getComputedStyle(el).transform
+    })
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
+    await expect
+      .poll(() => gear.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe(paused)
+  })
+
+  test('the tab remembers explicit play and stop choices after reload', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/projects')
+    const cards = page.locator('.project-card .sketch')
+    const moving = () =>
+      cards.evaluateAll(async (els) => {
+        const tracks = els.map((el) => el.getAnimations({ subtree: true })[0])
+        const time = tracks.map((a) => a?.currentTime)
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        return tracks.filter((a, i) => a && a.currentTime !== time[i]).length
+      })
+    await expect.poll(moving).toBe(0)
+    await page.getByRole('button', { name: 'Play animations' }).tap()
+    await expect.poll(moving).toBe(13)
+    await page.reload()
+    await expect.poll(moving).toBe(13)
+    await page.getByRole('button', { name: 'Stop animations' }).tap()
+    await page.reload()
+    await expect(
+      page.getByRole('button', { name: 'Play animations' }),
+    ).toBeVisible()
+    await expect.poll(moving).toBe(0)
+  })
+})

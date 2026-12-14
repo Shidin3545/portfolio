@@ -397,6 +397,7 @@
       dialog.classList.add('opening-handoff')
     })
     scheduleAt(7600, finish)
+    dialog.dispatchEvent(new Event('opening:ready'))
   } catch (_) {
     finish()
   }
